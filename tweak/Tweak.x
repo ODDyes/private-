@@ -20,7 +20,11 @@
 #include <unistd.h>
 #include <syslog.h>
 
+#if defined(__cplusplus)
 extern "C" void MSHookFunction(void *symbol, void *replace, void **result);
+#else
+void MSHookFunction(void *symbol, void *replace, void **result);
+#endif
 
 static const char *kLogPath = "/var/mobile/ccbprobe.log";
 
