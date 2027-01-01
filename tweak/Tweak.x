@@ -242,3 +242,5 @@ __attribute__((constructor)) static void ccbprobe_init(void) {
     install_hooks();
     ccb_log("hooks installed");
 }
+
+// ci trigger 2
