@@ -1,0 +1,9 @@
+Package: com.oddyes.ccbprobe
+Name: CCBProbe
+Version: 0.1.0
+Architecture: iphoneos-arm64
+Description: 学习用途：建行 App 运行时检测探针 / 痕迹隐藏
+Maintainer: ODDyes
+Author: ODDyes
+Section: Tweaks
+Depends: mobilesubstrate | ellekit

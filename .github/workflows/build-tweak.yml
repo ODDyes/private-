@@ -1,0 +1,50 @@
+name: build-tweak
+
+on:
+  push:
+    paths:
+      - "tweak/**"
+      - ".github/workflows/build-tweak.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        scheme: [rootful, rootless]
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$THEOS"
+          # 官方 SDK 仓库（git-lfs 存储）；runner 自带 git-lfs
+          git clone --depth 1 https://github.com/theos/sdks.git "$THEOS/sdks"
+          git -C "$THEOS/sdks" lfs pull
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+          echo "$THEOS/bin" >> "$GITHUB_PATH"
+          ls "$THEOS/sdks" | head
+
+      - name: Build .deb (${{ matrix.scheme }})
+        run: |
+          set -e
+          cd tweak
+          EXTRA=""
+          if [ "${{ matrix.scheme }}" = "rootless" ]; then
+            EXTRA="THEOS_PACKAGE_SCHEME=rootless"
+          fi
+          make clean
+          make package FINALPACKAGE=1 $EXTRA
+          mkdir -p ../out
+          cp packages/*.deb ../out/
+          ls -la ../out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ matrix.scheme }}
+          path: out/*.deb
+          if-no-files-found: error

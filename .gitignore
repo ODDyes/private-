@@ -1,0 +1,5 @@
+artifacts/
+input/
+*.pyc
+__pycache__/
+.workbuddy/
